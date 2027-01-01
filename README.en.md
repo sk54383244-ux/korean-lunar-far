@@ -98,7 +98,7 @@ We searched the web in Korean, Chinese, Japanese, Vietnamese and English on Janu
 
 ## Example: lunar 3/18 and April 5
 
-This is just an example pair. In the formula calendar the two first coincide after 2000 in **8024**, 39 times up to 9999 and 2,003 times up to 612,404. The 291 years up to 17,179 are exactly those of the DE441 reference. The full list is in [results/matches_3-18_4-5.txt](results/matches_3-18_4-5.txt).
+This is just an example pair. In the formula calendar the two first coincide after 2000 in **8024**, 39 times up to 9999 and 2,046 times up to 612,404. The 291 years up to 17,179 are exactly those of the DE441 reference. The full list is in [results/matches_3-18_4-5.txt](results/matches_3-18_4-5.txt).
 
 They come in groups: 570 times from 8024 to 26,395, then none until 97,092. The Gregorian calendar slowly slides against the seasons, and the dates meet again once it has gone all the way round.
 

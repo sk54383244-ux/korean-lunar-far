@@ -384,7 +384,9 @@ class Formula:
         for y in range(max(start, FIRST), min(end, LAST) + 1):
             if not valid_solar(y, sm, sd): continue
             n = day_number(y, sm, sd)
-            t = n - .875 + delta_t(n) / 86400           # quick tests first
+            q = 0.0     # quick tests first; delta_t needs uniform time, and n is a civil day
+            for _ in range(3): q = delta_t(n + q) / 86400
+            t = n - .875 + q
             k = floor((t - ld - 4.6) / MONTH)
             for _ in range(2): k += floor((t - ld + 1.5 - _moon_args(k)[6]) / MONTH + .5)
             if abs(t - ld + 1.5 - _moon_args(k)[6]) > 1.9: continue

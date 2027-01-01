@@ -47,6 +47,14 @@ class Formula(unittest.TestCase):
             slow = [y for y in range(7900, 8500) if F.lunar(y, *q[2:])[1:] == (q[0], q[1], False)]
             self.assertEqual(F.matches(*q, 7900, 8499), slow)
 
+    def test_quick_search_in_far_years(self):
+        # the quick search once dropped real matches from year 525896 on
+        for q, leap in (((3, 18, 4, 5), False), ((8, 15, 9, 15), False), ((6, 1, 7, 25), True)):
+            for a, b in ((525800, 526100), (610000, 610400), (611000, 611200)):
+                slow = [y for y in range(a, b) if F.lunar(y, *q[2:])[1:] == (q[0], q[1], leap)]
+                self.assertEqual(F.matches(*q, a, b - 1, leap), slow)
+        self.assertIn(525896, F.matches(3, 18, 4, 5, 525896, 525896))
+
 
 class Cycle(unittest.TestCase):
     def test_repeats(self):
