@@ -25,6 +25,10 @@ python3 korean_lunar_far.py nth 57                    # 지피티력: the 57th s
 
 Add `--cycle` to the first four to use 지피티력. Output is in Korean: 양력 is the Gregorian date, 음력 the lunar date, 윤 a leap month.
 
+### Calendar app
+
+[app/index.html](app/index.html) is a calendar page built on the same formula, in Korean. Download it and open it in a browser. Tap the big moon seven times to show 지피티력.
+
 ## Accuracy
 
 **1900 to 2050:** all 55,122 days agree with a published Korean lunar table. Eight months of 1903 to 1911 come out one day off in the computation, so their table values are built in. Everything else agrees by computation alone.
