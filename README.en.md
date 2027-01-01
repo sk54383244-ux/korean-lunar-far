@@ -35,9 +35,9 @@ Add `--cycle` to the first four to use 지피티력. Output is in Korean: 양력
 
 **Two months between 2051 and 2100 may be one day off.** Their new moons fall right next to midnight in Korea, so the day depends on the correction for Earth's rotation (Delta T). Lunar 2096-12-01 is January 13, 2097 in this program, but January 14 if Delta T is then below about 190 s. Our expression gives 196 s, while [Espenak's newer prediction](https://eclipsewise.com/help/deltat.html) is 127 s for 2100, so the 14th is more likely. The paper above also puts this new moon at 00:00:08 on January 14 and says it is too close to midnight to settle. Lunar 2074-07-01 is given as August 22, but is August 23 if Delta T is below about 95 s.
 
-**2000 to 17,179:** we applied the Korean rules to DE441's Moon and Sun to get a reference calendar, then compared day by day. The figures are the percentage of days with the same lunar month, day and leap status.
+**2000 to 17,179:** we applied the Korean rules to DE441's Moon and Sun to get a reference calendar, then compared day by day. The figures are the percentage of days with the same lunar month, day and leap status. The formula was fitted to this same DE441, so 99.997% means that it follows the data closely, not that the far future will really be so. 지피티력 does not compute the Moon; it is a repeating rule.
 
-| Years | Formula | 지피티력 | Rust astronomical¹ | ICU² | ICU4X³ |
+| Years | Formula | 지피티력 (repeating rule) | Rust astronomical¹ | ICU² | ICU4X³ |
 |---|---|---|---|---|---|
 | 2000-2099 | 100.000 | 100.000 | 100.000 | 99.671 | 100.000 |
 | 2100-2999 | 100.000 | 99.918 | 100.000 | 96.493 | 65.346 |
@@ -52,13 +52,13 @@ Add `--cycle` to the first four to use 지피티력. Output is in Korean: 양력
 
 Three things to know when reading this table:
 
-- **The reference is ours.** NASA publishes no lunar calendar. The formula was fitted to the same DE441 data, so the table shows how closely it follows that data.
-- **Every column is judged with our correction for Earth's rotation (Delta T).** That hurts programs which use another one. Against a reference that ignores Delta T, the overall figures are 35.736% for ICU, 32.268% for ICU4X, 21.351% for the Rust astronomical functions and 20.802% for 지피티력.
-- **Others are more precise near the present.** Against DE441 our new moons are off by 3.0 s RMS (14.6 s at most) and our solar terms by 13.9 s RMS (70.9 s at most). [Yuk Tung Liu's computation](https://ytliu0.github.io/ChineseCalendar/computation.html) states better than 0.2 s for 1800 to 2200.
+- **The reference is ours.** NASA publishes no lunar calendar.
+- **Every column is judged with our correction for Earth's rotation (Delta T).** That hurts programs which use another one. Against a reference that ignores Delta T (0 s), the overall figures are 35.703% for ICU, 32.256% for ICU4X, 21.322% for the Rust astronomical functions and 20.774% for 지피티력.
+- **Others are more precise near the present.** Against DE441 our new moons are off by 3.0 s RMS (17.2 s at most) and our major solar terms by 14.0 s RMS (89.0 s at most), over every one of them from 1900 to 17,179. So a new moon right next to midnight can come out a day off. [Yuk Tung Liu's computation](https://ytliu0.github.io/ChineseCalendar/computation.html) states better than 0.2 s for 1800 to 2200.
 
 ## Limits, and why
 
-**The formula calendar ends in 612,404, because in this formula the first month of 31 days comes in January 612,405.**
+**With the theories we chose, the formula calendar ends in 612,404. Other theories move that year, so read it as "around 610,000".** The reason is that the first month of 31 days comes in January 612,405.
 
 A lunisolar calendar assumes that every month has 29 or 30 days. But Earth's orbit very slowly becomes more stretched and rounder again, and when it is stretched, the time from new moon to new moon varies more.
 
@@ -71,7 +71,7 @@ A lunisolar calendar assumes that every month has 29 or 30 days. But Earth's orb
 
 The time between two new moons first exceeds 30 days in 608,833, and the month that starts on January 16, 612,405 is the first that has 31 calendar days because of it. The computation has not failed there. Months of 29 and 30 days can simply no longer follow the Moon. We walked every month before it, and no year has a gap, an overlap or a broken leap-month rule.
 
-That year holds **only for the theories we chose**. With the newer eccentricity of La2004 (Laskar et al. 2004) it is 606,817, and changing Delta T by 20% makes it 610,690 or 612,754. Trust it only as "around 610,000".
+Other theories put the first month of 31 days elsewhere. With the newer eccentricity of La2004 (Laskar et al. 2004) it comes in 606,817, and changing Delta T by 20% makes it 610,690 or 612,754.
 
 Still, **a calendar that does not break is not a prediction.** This is how uncertain it gets:
 
@@ -85,17 +85,17 @@ In far years the lunar year number drifts from the Gregorian one. We number luna
 
 There are two kinds, so we compared them separately. Both results are as far as we could find. If you know of a longer one, please tell us.
 
-**Korean calendars that compute the Moon and Sun themselves:** the formula calendar reaches furthest, 612,404. Next is ICU at 67,684, about one ninth of that. It also agreed best with DE441.
+**Korean calendars that compute the Moon and Sun themselves:** the formula calendar reaches furthest, 612,404. Next is ICU. It works without a gap up to 67,683, about one ninth of that, and even its last year that converts in full, 73,503, is less than one eighth. It also agreed best with DE441.
 
 **Korean calendars that repeat a rule:** 지피티력 has no end in either direction. Next is ICU4X at 999,999. From 2000 to 9999, 지피티력 has the same date as the DE441 reference on 95.800% of days and ICU4X on 35.494%.
 
 - 지피티력 was made from a real computation of 2000 to 9999 and then repeats it. From 10,000 on it hardly ever matches the real Moon. Neither does ICU4X.
-- Against a reference that ignores Delta T the order is reversed: for 2000 to 9999, ICU4X gets 58.273% and 지피티력 39.473%. 지피티력 has Delta T built in and ICU4X does not use it.
+- Against a reference that ignores Delta T the order is reversed: for 2000 to 9999, ICU4X gets 58.266% and 지피티력 39.419%. 지피티력 has Delta T built in and ICU4X does not use it.
 - Before 2000, 지피티력 is only the rule run backwards and differs from the real lunar calendar. Use the formula calendar for 1900 to 1999.
 
 | Program | Range | How we know |
 |---|---|---|
-| ICU `dangi` 78.3 | converting April 5 of each year first fails in 67,685 | ran it |
+| ICU `dangi` 78.3 | first gives a month 13 on December 28, 67,684 and first fails on January 1, 67,685. After that fewer and fewer days convert, almost none from 74,000, and only some again after 100,000 | ran it (every day from 60,000 to 76,999, samples elsewhere) |
 | `calendrical_calculations` 0.2.4 | first month that is not 29 or 30 days in 60,611; its documentation suggests about ±10,000 years | ran it |
 | ICU4X `icu_calendar` 2.4.0 | ±999,999, repeating average lengths in far years | source and run |
 | [寿星天文历](https://github.com/sxwnl/sxwnl) | Gregorian -4712 to 9999, lunar -3000 to 3000 | its README |
@@ -124,7 +124,7 @@ This holds only inside 지피티력. The real Moon has no such repetition.
 2. Precession is fitted to the long-term model of Vondrák et al. (2011, 2012).
 3. The Sun is a Kepler ellipse plus 60 small waves. The Moon has 28 main terms plus small waves. Their coefficients are fitted to DE441.
 4. The Moon's tidal slowing is fixed from theory. Fitted slow drifts are damped so that they cannot run away in the far future.
-5. Delta T follows Espenak and Meeus. From 2150 it is `-20 + 32u²` seconds, u in centuries since 1820.
+5. Delta T is what real clocks used (leap seconds) for 1972 to 2026, and otherwise the [expressions of Espenak and Meeus](https://eclipse.gsfc.nasa.gov/SEcat5/deltatpoly.html). From 2150 it is `-20 + 32u²` seconds, u in centuries since 1820. In 2027 the expression starts 6.5 s above the measured 69.2 s of 2026, but up to 2050 the lunar dates are the same with 69.2 s.
 6. Days are Korean civil days (UTC+9). The month with the winter solstice is month 11. When 13 months lie between two solstices, the first month without a major solar term is the leap month.
 
 ## Check it yourself
@@ -154,7 +154,8 @@ The code and text are under the [MIT License](LICENSE). No code from other progr
 | NASA JPL DE441 | fitting and comparison; the file is not included | data published by JPL |
 | Eccentricity and precession series of Berger (1978) | the paper's numbers are built in, checked in CESM's `shr_orb_mod` | figures from a scientific paper |
 | Long-term precession of Vondrák et al. (2011, 2012) | fitted to values computed with ERFA | a model from a paper; ERFA is BSD-3 |
-| Delta T expressions of Espenak and Meeus | their numbers are built in, checked in CALENDRICA 4.0 by Reingold and Dershowitz | published on NASA's eclipse site; CALENDRICA is Apache-2.0 |
+| Delta T expressions of Espenak and Meeus | their numbers are built in | published on NASA's eclipse site |
+| Leap seconds since 1972 | their dates are built in | data published by IERS |
 | `korean_lunar_calendar` 0.4.0 | first days of eight months of 1903 to 1911 are built in; otherwise comparison only | MIT, Copyright (c) 2018-2026 Jinil Lee |
 | `fit/eternal_lunar.py` | written by ChatGPT for the owner of this repository | MIT, as this repository |
 | ICU, ICU4X, `calendrical_calculations` | downloaded separately and run for the comparison | Unicode-3.0, Apache-2.0 |

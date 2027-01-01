@@ -18,6 +18,8 @@ ERAS = [(2000, 2100), (2100, 3000), (3000, 5000), (5000, 8000), (8000, 10000), (
 
 
 def rows(a, b): return [m for y in range(a, b) for m in K._sui(y)]
+def seconds_off(job):        # our time minus DE441's for every event in a stretch
+    f, a, x = job; g = getattr(K, f); return [(g(a + i) - v) * 86400 for i, v in enumerate(x)]
 def part(a): return rows(a, min(a + 200, Y1 + 3))
 
 
@@ -70,13 +72,14 @@ if __name__ == '__main__':
     base = K.delta_t
     out['delta_t_changes_reference'] = {n: share(table(nasa(f)), T) for n, f in
         (('10% smaller', lambda t: base(t) * .9), ('10% larger', lambda t: base(t) * 1.1))}
-    flat = table(nasa(lambda t: 69.))
+    flat = table(nasa(lambda t: 0.))
     out['if_reference_ignores_delta_t'] = {n: share(cals[n], flat) for n in ('cycle', 'icu_dangi', 'icu4x_shipped', 'rust_astronomical') if n in cals}
     i = [(y, K.day_number(y, 4, 5) - LO) for y in range(2000, Y1)]
     hits = {n: [y for y, x in i if a[x] == 318] for n, a in {'nasa_reference': T, **cals}.items()}; t = set(hits['nasa_reference'])
     out['example_pair_matches'] = {n: dict(count=len(h), first=h[:3], before_10000=sum(y < 10000 for y in h), shared_with_nasa=len(t & set(h))) for n, h in hits.items()}
-    kk = np.arange(-1250, 187400, 15); jj = np.arange(-1200, 182100, 35)
-    e = (np.array([K.new_moon(int(x)) for x in kk]) - d['m'][kk - d['km'][0]]) * 86400
-    f = (np.array([K.solar_term(int(x)) for x in jj]) - d['z'][jj - d['jz'][0]]) * 86400
-    out['timing_seconds'] = {n: dict(rms=round(float((x ** 2).mean() ** .5), 1), largest=round(float(abs(x).max()), 1), sampled=len(x)) for n, x in (('new_moon', e), ('solar_term', f))}
+    out['timing_seconds'] = {}      # every new moon and term of 1900..17179
+    for f, i0, v in (('new_moon', d['km'][0], d['m']), ('solar_term', d['jz'][0], d['z'])):
+        a, b = np.searchsorted(v, [K.day_number(Y0, 1, 1), K.day_number(Y1, 1, 1)])
+        with Pool() as p: x = np.concatenate(p.map(seconds_off, [(f, int(i0 + s), v[s:min(s + 2000, b)]) for s in range(a, b, 2000)], chunksize=1))
+        w = int(abs(x).argmax()); out['timing_seconds'][f] = dict(rms=round(float((x ** 2).mean() ** .5), 1), largest=round(float(abs(x).max()), 1), in_year=K.gregorian(int(v[a + w]))[0], count=len(x))
     json.dump(out, open(BUILD / 'compare.json', 'w'), indent=1, ensure_ascii=False); print(json.dumps(out, indent=1, ensure_ascii=False))

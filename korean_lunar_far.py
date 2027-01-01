@@ -285,21 +285,34 @@ def solar_term(j):
 
 
 # ---------------------------------------------------------------- Earth's rotation
+# First days after a leap second. Civil time is UTC since 1972, and TT-UTC was 42.184 s at its start (IERS).
+_UTC_START, _UTC_KNOWN = day_number(1972, 1, 1), day_number(2027, 1, 1)
+_LEAPS = [day_number(y, 1, 1) for y in (1973, 1974, 1975, 1976, 1977, 1978, 1979, 1980, 1988, 1990, 1991, 1996, 1999, 2006, 2009, 2017)]
+_LEAPS = sorted(_LEAPS + [day_number(y, 7, 1) for y in (1972, 1981, 1982, 1983, 1985, 1992, 1993, 1994, 1997, 2012, 2015)])
+
+
 def delta_t(t):
-    """Seconds the slowing Earth is behind uniform time (Espenak and Meeus)."""
+    """Seconds civil time is behind uniform time: measured for 1972..2026, otherwise the
+    polynomial expressions of Espenak and Meeus (eclipse.gsfc.nasa.gov/SEcat5/deltatpoly.html)."""
+    if _UTC_START <= t + .5 < _UTC_KNOWN:
+        return 42.184 + bisect.bisect_right(_LEAPS, t + .5)
     y = 2000 + t / 365.2425
     u = y - 2000
     if y >= 2050:
         return -20 + 32 * ((y - 1820) / 100) ** 2 - (.5628 * (2150 - y) if y < 2150 else 0)
     if y >= 2005:
         return 62.92 + .32217 * u + .005589 * u * u
-    if y >= 1986:
-        return 63.86 + u * (.3345 + u * (-.060374 + u * (.0017275 + u * (.000651814 + u * .00002373599))))
-    c = (y - 1900) / 100
-    o = 0
-    for a in (-.212591, .677066, -.861938, .553040, -.181133, .025184, .000297, -.00002):
-        o = o * c + a
-    return 86400 * o
+    if y >= 1961:
+        u = y - 1975
+        return 45.45 + u * (1.067 - u * (1 / 260 + u / 718))
+    if y >= 1941:
+        u = y - 1950
+        return 29.07 + u * (.407 - u * (1 / 233 - u / 2547))
+    if y >= 1920:
+        u = y - 1920
+        return 21.20 + u * (.84493 + u * (-.0761 + u * .0020936))
+    u = y - 1900
+    return -2.79 + u * (1.494119 + u * (-.0598939 + u * (.0061966 - u * .000197)))
 
 
 def korean_day(t):

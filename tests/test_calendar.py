@@ -49,6 +49,12 @@ class Formula(unittest.TestCase):
         ly, lm, d, leap = F.lunar(612404, 12, 31); self.assertEqual(F.solar(ly, lm, d, leap), (612404, 12, 31))
         self.assertRaises(ValueError, F.solar, ly, lm, d + 1, leap)
 
+    def test_earth_rotation(self):
+        at = lambda y, m, d: K.delta_t(K.day_number(y, m, d))
+        for (y, want) in ((1900, -2.79), (1920, 21.20), (1950, 29.07)): self.assertAlmostEqual(at(y, 1, 1), want, delta=.02)    # Espenak and Meeus
+        for (y, want) in ((1972, 42.184), (1999, 64.184), (2017, 69.184), (2026, 69.184)): self.assertAlmostEqual(at(y, 1, 1), want)    # measured
+        self.assertEqual(K.gregorian(K.korean_day(7305.125810185185)), (2020, 1, 2))      # 2 s after midnight in Korea
+
     def test_quick_search_equals_slow_search(self):
         for q in ((3, 18, 4, 5), (1, 1, 2, 10), (8, 15, 9, 15)):
             slow = [y for y in range(7900, 8500) if F.lunar(y, *q[2:])[1:] == (q[0], q[1], False)]

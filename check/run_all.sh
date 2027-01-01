@@ -7,7 +7,10 @@ mkdir -p build
 python3 -m unittest discover -s tests
 python3 check/almanac_table.py
 python3 check/de441_truth.py "$1"
-node check/icu_months.js range > build/icu_range.json
+node check/icu_months.js range 2000 60000 10 > build/icu_range_0.json &
+node check/icu_months.js range 60000 69000 1 > build/icu_range_1.json &
+node check/icu_months.js range 69000 77000 1 > build/icu_range_2.json &
+node check/icu_months.js range 77000 275000 90 > build/icu_range_3.json & wait
 for i in 0 1 2; do a=$((-36494 + i * 1860164)); node check/icu_months.js $a $((a + 1860164)) > build/icu_$i.txt & done; wait
 cat build/icu_0.txt build/icu_1.txt build/icu_2.txt > build/icu.txt
 cargo build --release --quiet --manifest-path check/icu4x/Cargo.toml --target-dir build/cargo
