@@ -1,0 +1,8 @@
+[package]
+name = "icu4x_months"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+icu_calendar = "=2.4.0"
+calendrical_calculations = "=0.2.4"

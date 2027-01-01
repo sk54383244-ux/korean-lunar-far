@@ -1,0 +1,152 @@
+# A Korean lunisolar calendar for 610,000 years
+
+**지피티력 연구소** (GPT Calendar Lab)
+
+[한국어](README.md)
+
+One Python file, nothing to install, two calendars.
+
+| Calendar | What it is | Range |
+|---|---|---|
+| **공식의 달력** (the formula calendar) | Computes the Moon and Sun with a formula fitted to NASA JPL's ephemeris DE441. | years 1900 to 612,404 |
+| **지피티력** (the GPT cycle) | A rule that repeats every 8,400 years. **It is not the real Moon.** | any year, past or future |
+
+## Use
+
+Python 3.9 or later.
+
+```
+python3 korean_lunar_far.py today 2027-02-07          # Gregorian to lunar
+python3 korean_lunar_far.py solar 2027 1 1            # lunar to Gregorian (--leap for a leap month)
+python3 korean_lunar_far.py year 2033                 # all months of a lunar year
+python3 korean_lunar_far.py match 3 18 4 5 --to 10000 # years in which two dates coincide
+python3 korean_lunar_far.py nth 57                    # 지피티력: the 57th such year
+```
+
+Add `--cycle` to the first four to use 지피티력. Output is in Korean: 양력 is the Gregorian date, 음력 the lunar date, 윤 a leap month.
+
+## Accuracy
+
+**1900 to 2050:** all 55,122 days agree with a published Korean lunar table. Eight months of 1903 to 1911 come out one day off in the computation, so their table values are built in. Everything else agrees by computation alone.
+
+**2000 to 17,179:** we applied the Korean rules to DE441's Moon and Sun to get a reference calendar, then compared day by day. The figures are the percentage of days with the same lunar month, day and leap status.
+
+| Years | Formula | 지피티력 | Rust astronomical¹ | ICU² | ICU4X³ |
+|---|---|---|---|---|---|
+| 2000-2099 | 100.000 | 100.000 | 100.000 | 99.671 | 100.000 |
+| 2100-2999 | 100.000 | 99.918 | 100.000 | 96.493 | 65.346 |
+| 3000-4999 | 99.996 | 98.950 | 99.923 | 83.794 | 60.210 |
+| 5000-7999 | 99.995 | 95.838 | 99.136 | 44.396 | 30.137 |
+| 8000-9999 | 100.000 | 90.527 | 96.877 | 6.588 | 2.156 |
+| 10,000-12,999 | 100.000 | 0.165 | 89.123 | 0.132 | 0.000 |
+| 13,000-17,179 | 99.996 | 0.000 | 68.086 | 0.000 | 0.000 |
+| **All** | **99.997** | 50.520 | 88.470 | 27.086 | 18.706 |
+
+¹ The astronomical functions of `calendrical_calculations` 0.2.4. ² The `dangi` calendar of ICU 78.3, as built into Node.js. ³ The Korean calendar that `icu_calendar` 2.4.0 uses by default.
+
+Three things to know when reading this table:
+
+- **The reference is ours.** NASA publishes no lunar calendar. The formula was fitted to the same DE441 data, so the table shows how closely it follows that data.
+- **Every column is judged with our correction for Earth's rotation (Delta T).** That hurts programs which use another one. Against a reference that ignores Delta T, the overall figures are 35.736% for ICU, 32.268% for ICU4X, 21.351% for the Rust astronomical functions and 20.802% for 지피티력.
+- **Others are more precise near the present.** Against DE441 our new moons are off by 3.0 s RMS (14.6 s at most) and our solar terms by 13.9 s RMS (70.9 s at most). [Yuk Tung Liu's computation](https://ytliu0.github.io/ChineseCalendar/computation.html) states better than 0.2 s for 1800 to 2200.
+
+## Limits, and why
+
+**The formula calendar ends in 612,404, because in January 612,405 a lunar month first lasts longer than 30 days.**
+
+A lunisolar calendar assumes that every month has 29 or 30 days. But Earth's orbit very slowly becomes more stretched and rounder again, and when it is stretched, the time from new moon to new moon varies more.
+
+| Year | Orbit's eccentricity | Longest month around then |
+|---|---|---|
+| 2020 | 0.0167 | 29.824 days |
+| 300,000 | 0.0218 | 29.868 days |
+| 600,000 | 0.0354 | 29.950 days |
+| 612,405 | 0.0451 | **30.013 days** |
+
+The month that starts on January 16, 612,405 is the first with 31 days. The computation has not failed there. Months of 29 and 30 days can simply no longer follow the Moon. We walked every month before it, and no year has a gap, an overlap or a broken leap-month rule.
+
+Still, **a calendar that does not break is not a prediction.** This is how uncertain it gets:
+
+- **Earth's rotation:** nobody knows exactly how it will slow down. Changing the correction by 10% moves about 2% of the days in 3000 to 4999 and about 21% in 8000 to 9999. At 300,000 the correction itself is 3,293 days, so a small error changes the season.
+- **After 17,190:** DE441 ends, so there is nothing to compare with. From there on it is the formula's own calendar.
+- **After 300,000:** theories of Earth's precession disagree widely: by 7.0 degrees at year 202,000, 19.6 at 300,000, 93.6 at 400,000 and 280.3 at 600,000. One degree is about one day. Past 300,000 the program prints a notice.
+
+In far years the lunar year number drifts from the Gregorian one. We number lunar years by counting winter solstices, and as days get longer, a Gregorian year becomes longer than a year of seasons. April 5 of Gregorian year 300000 is the 9th day of month 7 of lunar year 300009.
+
+## Is there a longer one?
+
+There are two kinds, so we compared them separately. Both results are as far as we could find. If you know of a longer one, please tell us.
+
+**Korean calendars that compute the Moon and Sun themselves:** the formula calendar reaches furthest, 612,404. Next is ICU at 67,684, about one ninth of that. It also agreed best with DE441.
+
+**Korean calendars that repeat a rule:** 지피티력 has no end in either direction. Next is ICU4X at 999,999. From 2000 to 9999, 지피티력 has the same date as the DE441 reference on 95.800% of days and ICU4X on 35.494%.
+
+- 지피티력 was made from a real computation of 2000 to 9999 and then repeats it. From 10,000 on it hardly ever matches the real Moon. Neither does ICU4X.
+- Against a reference that ignores Delta T the order is reversed: for 2000 to 9999, ICU4X gets 58.273% and 지피티력 39.473%. 지피티력 has Delta T built in and ICU4X does not use it.
+- Before 2000, 지피티력 is only the rule run backwards and differs from the real lunar calendar. Use the formula calendar for 1900 to 1999.
+
+| Program | Range | How we know |
+|---|---|---|
+| ICU `dangi` 78.3 | converting April 5 of each year first fails in 67,685 | ran it |
+| `calendrical_calculations` 0.2.4 | first month that is not 29 or 30 days in 60,611; its documentation suggests about ±10,000 years | ran it |
+| ICU4X `icu_calendar` 2.4.0 | ±999,999, repeating average lengths in far years | source and run |
+| [寿星天文历](https://github.com/sxwnl/sxwnl) | Gregorian -4712 to 9999, lunar -3000 to 3000 | its README |
+| [php-calendar](https://github.com/liujiawm/php-calendar) | -1000 to 3000 | repository description |
+| [Yuk Tung Liu](https://ytliu0.github.io/ChineseCalendar/computation.html) | 722 BCE to 2200 CE | its documentation |
+
+We searched the web in Korean, Chinese, Japanese, Vietnamese and English on January 1, 2027.
+
+## Example: lunar 3/18 and April 5
+
+This is just an example pair. In the formula calendar the two first coincide after 2000 in **8024**, 39 times up to 9999 and 2,003 times up to 612,404. The 291 years up to 17,179 are exactly those of the DE441 reference. The full list is in [results/matches_3-18_4-5.txt](results/matches_3-18_4-5.txt).
+
+They come in groups: 570 times from 8024 to 26,395, then none until 97,092. The Gregorian calendar slowly slides against the seasons, and the dates meet again once it has gone all the way round.
+
+In 지피티력 they coincide exactly 56 times every 8,400 years, so the n-th year follows without a search:
+
+```
+Y(n) = 2000 + 8400 × floor((n-1)/56) + R[(n-1) mod 56]
+```
+
+This holds only inside 지피티력. The real Moon has no such repetition.
+
+## The formula
+
+1. Earth's eccentricity and perihelion change slowly with the series of Berger (1978).
+2. Precession is fitted to the long-term model of Vondrák et al. (2011, 2012).
+3. The Sun is a Kepler ellipse plus 60 small waves. The Moon has 28 main terms plus small waves. Their coefficients are fitted to DE441.
+4. The Moon's tidal slowing is fixed from theory. Fitted slow drifts are damped so that they cannot run away in the far future.
+5. Delta T follows Espenak and Meeus. From 2150 it is `-20 + 32u²` seconds, u in centuries since 1820.
+6. Days are Korean civil days (UTC+9). The month with the winter solstice is month 11. When 13 months lie between two solstices, the first month without a major solar term is the leap month.
+
+## Check it yourself
+
+```
+python3 -m unittest discover -s tests       # seconds, nothing to install
+pip install -r check/requirements.txt
+sh check/run_all.sh /path/to/de441.bsp      # recomputes every number on this page
+```
+
+The last command needs Node.js, Rust and the [DE441 file](https://ssd.jpl.nasa.gov/ftp/eph/planets/bsp/) (3.1 GB). Results go to `results/results.json`. To refit the coefficients, run `de441_truth.py`, then `precession.py`, `sun.py`, `moon.py` and `update_program.py` in `fit/`.
+
+## Credits
+
+- **Idea, direction and the name 지피티력:** the owner of this repository
+- **The first formula and 지피티력:** ChatGPT (`fit/eternal_lunar.py` is unchanged)
+- **The new formula fitted to DE441, the checks, the code and this text:** Claude
+
+Neither NASA nor the Korea Astronomy and Space Science Institute has checked or endorsed this calendar. For rites, legal matters and contracts, use the institute's official data.
+
+## License and sources
+
+The code and text are under the [MIT License](LICENSE). No code from other programs is included. What we used:
+
+| Source | How | Terms |
+|---|---|---|
+| NASA JPL DE441 | fitting and comparison; the file is not included | data published by JPL |
+| Eccentricity and precession series of Berger (1978) | the paper's numbers are built in, checked in CESM's `shr_orb_mod` | figures from a scientific paper |
+| Long-term precession of Vondrák et al. (2011, 2012) | fitted to values computed with ERFA | a model from a paper; ERFA is BSD-3 |
+| Delta T expressions of Espenak and Meeus | their numbers are built in, checked in CALENDRICA 4.0 by Reingold and Dershowitz | published on NASA's eclipse site; CALENDRICA is Apache-2.0 |
+| `korean_lunar_calendar` 0.4.0 | first days of eight months of 1903 to 1911 are built in; otherwise comparison only | MIT, Copyright (c) 2018-2026 Jinil Lee |
+| `fit/eternal_lunar.py` | written by ChatGPT for the owner of this repository | MIT, as this repository |
+| ICU, ICU4X, `calendrical_calculations` | downloaded separately and run for the comparison | Unicode-3.0, Apache-2.0 |
