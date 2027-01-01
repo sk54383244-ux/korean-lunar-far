@@ -309,7 +309,7 @@ const MOON_WAVES=[[0,29.10704458,0.000142742,-0.000345359],
 [1,-1.61843079,-8.7e-8,-3.745e-6],
 [0,0.12133494,-1.837e-6,3.005e-6]];
 const ALMANAC=new Map([[-35136,-35137],[-35047,-35048],[-34752,-34753],[-34574,-34575],[-33777,-33778],[-33482,-33483],[-32980,-32981],[-32153,-32154]]);
-// ---- 공식의 달력: NASA JPL DE441에 맞춘 해와 달 공식 (1900~612404년). 612405년 1월에는 음력 한 달이 30일을 넘어요
+// ---- 공식의 달력: NASA JPL DE441에 맞춘 해와 달 공식 (1900~612404년). 612405년 1월에 31일짜리 음력 달이 처음 나와요
 const FIRST=1900,LAST=612404,RAD=Math.PI/180,fsin=Math.sin,fcos=Math.cos,fexp=Math.exp,hyp=(a,b)=>Math.sqrt(a*a+b*b);
 function berger(T){let h=0,k=0;for(const[a,r,p]of BERGER){const x=(r*(T+.5)+p)*RAD;h+=a*fsin(x);k+=a*fcos(x)}return[h,k]}
 const PAIRS=[];BERGER.forEach(([a,r,p],i)=>BERGER.slice(0,i).forEach(([b,s,q])=>{if(Math.abs(a*b)>1e-9){const w=(r-s)*RAD,f=(p-q)*RAD;PAIRS.push([2*a*b/w,w,w*.5+f,fsin(w*.5+f)])}}));
@@ -392,11 +392,13 @@ const say=t=>{$('err').textContent=t;$('err').hidden=!t},range=()=>say(st.egg?'1
 $('m').innerHTML=$('lm').innerHTML=$('sm').innerHTML=opt(12,'월');$('ld').innerHTML=opt(30,'일');
 $('pre').innerHTML=PRE.map((p,i)=>`<button data-i="${i}">${p[0]}</button>`).join('');
 const sdays=()=>{const v=+$('sd').value||1,n=dim(2000,+$('sm').value);$('sd').innerHTML=opt(n,'일');$('sd').value=Math.min(v,n)};
-function note(y,ahead){
+function note(y,ahead,l){
  const far=(n)=>`이쯤 음력은 아마도예요. 지구가 느려지는 정도를 20%만 다르게 잡아도 음력 달 100개 중 ${n}개쯤이 하루 달라져요. 양력이랑 요일은 정확해요.`;
  const exact=' 양력이랑 요일은 지금 달력 규칙대로면 정확해요.'+(ahead>0?` 하루가 점점 길어져서 진짜 한 해가 달력의 한 해보다 짧아졌어요. 그래서 음력 해가 양력보다 ${ahead}년 앞서 있어요.`:'');
  if(st.egg&&y<2000)return'2000년 전은 지피티력 규칙을 거꾸로 이은 거라 실제 음력이랑 달라요. 요일은 지금 달력 규칙을 거꾸로 이은 거예요.';
- return y>9999&&!st.egg?(y<17191?'이쯤 음력은 공식이 그린 날짜예요. 해와 달은 NASA 자료에 맞췄지만, 지구가 얼마나 느려질지 몰라서 진짜랑 며칠 다를 수 있어요.':y>300000?'300000년 뒤는 지구 축이 어떻게 움직일지 이론끼리도 크게 달라요. 진짜 달이 아니라 공식이 이어 가는 달력이에요.':'NASA 자료에 맞춘 건 17190년쯤까지예요. 여기부터는 공식을 그대로 늘려 본 거라, 진짜 달이 아니라 공식이 그린 달력이에요.')+exact:y>9999?(y<10400?'10000년부터 10399년까지는 지피티가 해와 달을 고르게 펴서 이어 붙인 구간이에요. ':`지피티력은 8400년마다 똑같이 되풀이돼요. 이 달은 ${base(y)}년이랑 똑같아요. `)+'진짜 달이랑은 안 맞고, 요일은 정확해요.':y<1912?'이때는 그 시절에 쓰던 음력표에 맞췄어요.':y<2051?'한국 음력표와 똑같은 날짜예요.':y<3000?'계산한 음력이에요. 아주 가끔 하루 다를 수 있어요. 양력이랑 요일은 정확해요.':y<4000?far(5):y<6000?far(16):y<8000?far(41):far(73)}
+ // 새 달이 자정 바로 옆이라 하루 바뀔 수 있는 두 달
+ if(!l.leap&&(y===2097&&l.y===2096&&l.m===12||y===2074&&l.y===2074&&l.m===7))return`이 음력 달은 ${y===2097?'1월 14일':'8월 23일'}에 시작할 수도 있어요. 새 달이 자정 바로 옆에 와서, 지구가 얼마나 느려지느냐에 따라 하루 바뀌어요.${y===2097?' 한국 음력을 다룬 논문은 14일로 계산했어요.':''} 양력이랑 요일은 정확해요.`;
+ return y>9999&&!st.egg?(y<17191?'이쯤 음력은 공식이 그린 날짜예요. 해와 달은 NASA 자료에 맞췄지만, 지구가 얼마나 느려질지 몰라서 진짜랑 며칠 다를 수 있어요.':y>200000?'200000년 뒤는 지구 축이 어떻게 움직일지 이론끼리도 크게 달라요. 진짜 달이 아니라 공식이 이어 가는 달력이에요.':'NASA 자료에 맞춘 건 17190년쯤까지예요. 여기부터는 공식을 그대로 늘려 본 거라, 진짜 달이 아니라 공식이 그린 달력이에요.')+exact:y>9999?(y<10400?'10000년부터 10399년까지는 지피티가 해와 달을 고르게 펴서 이어 붙인 구간이에요. ':`지피티력은 8400년마다 똑같이 되풀이돼요. 이 달은 ${base(y)}년이랑 똑같아요. `)+'진짜 달이랑은 안 맞고, 요일은 정확해요.':y<1912?'이때는 그 시절에 쓰던 음력표에 맞췄어요.':y<2051?'한국 음력표와 똑같은 날짜예요.':y<3000?'계산한 음력이에요. 아주 가끔 하루 다를 수 있어요. 양력이랑 요일은 정확해요.':y<4000?far(5):y<6000?far(16):y<8000?far(41):far(73)}
 function moon(d){const p=Math.min((d-1)/29.53,1),w=p<=.5?p:1-p,r=50,x=Math.abs(Math.cos(2*Math.PI*w))*r,e=$('moon').querySelector('path');
  e.setAttribute('d',`M0 ${-r}A${r} ${r} 0 0 1 0 ${r}A${x} ${r} 0 0 ${w<.25?0:1} 0 ${-r}`);e.setAttribute('transform',`rotate(${p<=.5?18:-18})`+(p<=.5?'':' scale(-1 1)'))}
 function draw(){
@@ -411,7 +413,7 @@ function draw(){
 function day(){const{y,m,d}=st,by=base(y),i=idx(by,m,d),l=lunar(i,by,st.egg),g=mod(l.y-4,60);
  for(const b of $('grid').children)b.setAttribute('aria-pressed',+b.dataset.d===d);
  $('ds').textContent=`${num(y)}년 ${m}월 ${d}일 ${W[mod(i+6,7)]}요일`;
- $('note').textContent=note(y,l.y-by);
+ $('note').textContent=note(y,l.y-by,l);
  $('dl').textContent=`음력 ${num(l.y+y-by)}년 ${l.leap?'윤':''}${l.m}월 ${l.d}일`;
  $('dz').textContent=`${'갑을병정무기경신임계'[g%10]}${'자축인묘진사오미신유술해'[g%12]}년, ${['쥐','소','호랑이','토끼','용','뱀','말','양','원숭이','닭','개','돼지'][g%12]}띠 해`;
  moon(l.d)}
@@ -446,7 +448,7 @@ function result(q,r){
  $('list').innerHTML=ks.map(k=>`<details${k===op?' open':''}><summary>${Math.max(k,st.egg?2000:1900)}년부터<span>${g[k].length}번</span></summary><div class="ys">${g[k].map(y=>`<button data-y="${y}"${y===nx?' class="n"':''}>${y}</button>`).join('')}</div></details>`).join('')}
 function nth(){const n=+$('nn').value;$('na').textContent=n>=1&&cyc.length?(y=>y<=END()?`${n.toLocaleString('en-US')}번째는 ${num(y)}년이에요.`:'숫자가 너무 커요. 조금만 줄여 주세요.')(8400*fl((n-1)/cyc.length)+cyc[(n-1)%cyc.length]):'1부터 넣어 주세요.'}
 function egg(on){st.egg=on;taps=0;document.documentElement.toggleAttribute('data-egg',on);$('egg').hidden=!st.open;$('m0').setAttribute('aria-pressed',!on);$('m1').setAttribute('aria-pressed',on);$('y').maxLength=on?15:6;
- $('h').textContent=on?'지피티력, 끝이 없는 달력':'공식의 달력, 612404년까지';$('et').textContent=on?'10000년부터는 지피티가 만든 달력이라 진짜 달이랑 안 맞아요. 2000년 전도 규칙을 거꾸로 이은 거예요. 대신 끝이 없어요.':'해와 달의 움직임을 계산한 공식으로 그려요. 17190년쯤까지는 NASA 자료에 맞췄고, 그 뒤는 공식을 그대로 늘려 본 거예요. 612405년에는 지구 궤도가 더 찌그러져서 음력 한 달이 30일을 넘어요. 그래서 612404년까지예요.'}
+ $('h').textContent=on?'지피티력, 끝이 없는 달력':'공식의 달력, 612404년까지';$('et').textContent=on?'10000년부터는 지피티가 만든 달력이라 진짜 달이랑 안 맞아요. 2000년 전도 규칙을 거꾸로 이은 거예요. 대신 끝이 없어요.':'해와 달의 움직임을 계산한 공식으로 그려요. 17190년쯤까지는 NASA 자료에 맞췄고, 그 뒤는 공식을 그대로 늘려 본 거예요. 음력 한 달은 29일 아니면 30일인데, 612405년 1월에는 지구 궤도가 더 찌그러져서 31일짜리 달이 처음 나와요. 그래서 612404년까지예요.'}
 function flip(on){egg(on);if(st.y>END()||st.y<BEGIN())[st.y,st.m,st.d]=now();draw();find()}
 const grp=y=>{const w=y<1e4?1e3:y<1e5?1e4:5e4;return fl(y/w)*w};
 const top=()=>document.querySelector('header').scrollIntoView();
