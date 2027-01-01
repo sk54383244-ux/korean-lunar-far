@@ -42,6 +42,13 @@ class Formula(unittest.TestCase):
             self.assertRaises(ValueError, F.lunar, *bad)
         self.assertRaises(ValueError, F.solar, 2027, 1, 31)
 
+    def test_lunar_years_outside_the_range_are_refused(self):
+        for y in (-5000, 1000, 1443, 1898, 612500, 900000):
+            self.assertRaises(ValueError, F.solar, y, 1, 1); self.assertRaises(ValueError, F.months, y)
+        self.assertEqual(F.solar(1899, 12, 1), (1900, 1, 1))
+        ly, lm, d, leap = F.lunar(612404, 12, 31); self.assertEqual(F.solar(ly, lm, d, leap), (612404, 12, 31))
+        self.assertRaises(ValueError, F.solar, ly, lm, d + 1, leap)
+
     def test_quick_search_equals_slow_search(self):
         for q in ((3, 18, 4, 5), (1, 1, 2, 10), (8, 15, 9, 15)):
             slow = [y for y in range(7900, 8500) if F.lunar(y, *q[2:])[1:] == (q[0], q[1], False)]
@@ -99,9 +106,13 @@ class CommandLine(unittest.TestCase):
         self.assertIn('16424', self.run_it('nth', '57'))
         self.assertIn('이론', self.run_it('today', '400000-01-01'))
         self.assertIn('거꾸로', self.run_it('today', '--cycle', '--', '-5000-01-01'))
+        self.assertIn('거꾸로', self.run_it('today', '-5000-01-01', '--cycle'))
+        self.assertIn('자료', self.run_it('today', '20000-01-01'))
+        self.assertIn('실제 달', self.run_it('today', '12000-01-01', '--cycle'))
+        self.assertIn('그 안에서만', self.run_it('match', '3', '18', '4', '5', '--start', '612300', '--to', '700000'))
 
     def test_bad_input(self):
-        for a in (('today', '2027-02-30'), ('today', 'hello'), ('solar', '2027', '13', '1'), ('nth', '0')):
+        for a in (('today', '2027-02-30'), ('today', 'hello'), ('solar', '2027', '13', '1'), ('nth', '0'), ('nth', '1', '1', '1', '7', '1'), ('match', '13', '40', '4', '5')):
             with self.assertRaises(SystemExit), redirect_stderr(io.StringIO()): K.main(list(a))
 
 

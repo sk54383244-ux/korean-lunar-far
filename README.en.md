@@ -31,7 +31,9 @@ Add `--cycle` to the first four to use 지피티력. Output is in Korean: 양력
 
 ## Accuracy
 
-**1900 to 2050:** all 55,122 days agree with a published Korean lunar table. Eight months of 1903 to 1911 come out one day off in the computation, so their table values are built in. Everything else agrees by computation alone.
+**1900 to 2050:** all 55,122 days agree with a published Korean lunar table. Eight months of 1903 to 1911 come out one day off in the computation, so their table values are built in. Korean almanacs of the time seem to have followed the Chinese ones for the first day of a month, according to [this paper](https://koreascience.kr/article/JAKO201706163145174.pdf), which lists exactly the same eight dates. Everything else agrees by computation alone.
+
+**Two months between 2051 and 2100 may be one day off.** Their new moons fall right next to midnight in Korea, so the day depends on the correction for Earth's rotation (Delta T). Lunar 2096-12-01 is January 13, 2097 in this program, but January 14 if Delta T is then below about 190 s. Our expression gives 196 s, while [Espenak's newer prediction](https://eclipsewise.com/help/deltat.html) is 127 s for 2100, so the 14th is more likely. The paper above also puts this new moon at 00:00:08 on January 14 and says it is too close to midnight to settle. Lunar 2074-07-01 is given as August 22, but is August 23 if Delta T is below about 95 s.
 
 **2000 to 17,179:** we applied the Korean rules to DE441's Moon and Sun to get a reference calendar, then compared day by day. The figures are the percentage of days with the same lunar month, day and leap status.
 
@@ -56,7 +58,7 @@ Three things to know when reading this table:
 
 ## Limits, and why
 
-**The formula calendar ends in 612,404, because in January 612,405 a lunar month first lasts longer than 30 days.**
+**The formula calendar ends in 612,404, because in this formula the first month of 31 days comes in January 612,405.**
 
 A lunisolar calendar assumes that every month has 29 or 30 days. But Earth's orbit very slowly becomes more stretched and rounder again, and when it is stretched, the time from new moon to new moon varies more.
 
@@ -67,13 +69,15 @@ A lunisolar calendar assumes that every month has 29 or 30 days. But Earth's orb
 | 600,000 | 0.0354 | 29.950 days |
 | 612,405 | 0.0451 | **30.013 days** |
 
-The month that starts on January 16, 612,405 is the first with 31 days. The computation has not failed there. Months of 29 and 30 days can simply no longer follow the Moon. We walked every month before it, and no year has a gap, an overlap or a broken leap-month rule.
+The time between two new moons first exceeds 30 days in 608,833, and the month that starts on January 16, 612,405 is the first that has 31 calendar days because of it. The computation has not failed there. Months of 29 and 30 days can simply no longer follow the Moon. We walked every month before it, and no year has a gap, an overlap or a broken leap-month rule.
+
+That year holds **only for the theories we chose**. With the newer eccentricity of La2004 (Laskar et al. 2004) it is 606,817, and changing Delta T by 20% makes it 610,690 or 612,754. Trust it only as "around 610,000".
 
 Still, **a calendar that does not break is not a prediction.** This is how uncertain it gets:
 
 - **Earth's rotation:** nobody knows exactly how it will slow down. Changing the correction by 10% moves about 2% of the days in 3000 to 4999 and about 21% in 8000 to 9999. At 300,000 the correction itself is 3,293 days, so a small error changes the season.
 - **After 17,190:** DE441 ends, so there is nothing to compare with. From there on it is the formula's own calendar.
-- **After 300,000:** theories of Earth's precession disagree widely: by 7.0 degrees at year 202,000, 19.6 at 300,000, 93.6 at 400,000 and 280.3 at 600,000. One degree is about one day. Past 300,000 the program prints a notice.
+- **After 200,000:** the precession model we follow (Vondrák et al.) was made for ±200,000 years from now. Beyond that our expression is stretched past its range, and theories disagree widely: by 7.0 degrees at year 202,000, 19.6 at 300,000, 93.6 at 400,000 and 280.3 at 600,000. One degree is about one day. The program prints a notice past 3,000, 17,189 and 200,000.
 
 In far years the lunar year number drifts from the Gregorian one. We number lunar years by counting winter solstices, and as days get longer, a Gregorian year becomes longer than a year of seasons. April 5 of Gregorian year 300000 is the 9th day of month 7 of lunar year 300009.
 
@@ -102,7 +106,7 @@ We searched the web in Korean, Chinese, Japanese, Vietnamese and English on Janu
 
 ## Example: lunar 3/18 and April 5
 
-This is just an example pair. In the formula calendar the two first coincide after 2000 in **8024**, 39 times up to 9999 and 2,046 times up to 612,404. The 291 years up to 17,179 are exactly those of the DE441 reference. The full list is in [results/matches_3-18_4-5.txt](results/matches_3-18_4-5.txt).
+This is just an example pair. In the formula calendar the two first coincide after 2000 in **8024** (this depends on Earth's rotation: 7652 with a Delta T 10% smaller, 8081 with one 10% larger), 39 times up to 9999 and 2,046 times up to 612,404. The 291 years up to 17,179 are exactly those of the DE441 reference. The full list is in [results/matches_3-18_4-5.txt](results/matches_3-18_4-5.txt).
 
 They come in groups: 570 times from 8024 to 26,395, then none until 97,092. The Gregorian calendar slowly slides against the seasons, and the dates meet again once it has gone all the way round.
 

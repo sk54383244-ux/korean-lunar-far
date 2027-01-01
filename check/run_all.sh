@@ -20,4 +20,5 @@ python3 check/precession_check.py
 python3 check/scan_structure.py 1900 300900
 python3 check/scan_structure.py 300900 612900
 python3 check/limit.py
+python3 check/uncertainty.py > /dev/null
 python3 check/collect.py

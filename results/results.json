@@ -526,5 +526,68 @@
    "longest_month_days": 30.013,
    "delta_t_days": 13808
   }
+ },
+ "uncertainty": {
+  "as published": {
+   "first_over_30_days": [
+    608833,
+    4,
+    20
+   ],
+   "first_31_day_month": [
+    612405,
+    1,
+    16
+   ]
+  },
+  "La2004 eccentricity": {
+   "first_over_30_days": [
+    603849,
+    9,
+    1
+   ],
+   "first_31_day_month": [
+    606817,
+    6,
+    13
+   ]
+  },
+  "Delta T 20% smaller": {
+   "first_over_30_days": [
+    608840,
+    10,
+    9
+   ],
+   "first_31_day_month": [
+    612754,
+    7,
+    14
+   ]
+  },
+  "Delta T 20% larger": {
+   "first_over_30_days": [
+    608825,
+    10,
+    29
+   ],
+   "first_31_day_month": [
+    610690,
+    8,
+    8
+   ]
+  },
+  "first_match": {
+   "10% smaller": 7652,
+   "as published": 8024,
+   "10% larger": 8081
+  },
+  "2074-08-22": {
+   "delta_t_used": 145,
+   "next_day_if_below": 97
+  },
+  "2097-01-13": {
+   "delta_t_used": 196,
+   "next_day_if_below": 191
+  }
  }
 }

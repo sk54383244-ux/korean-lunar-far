@@ -12,7 +12,7 @@
   python3 korean_lunar_far.py nth 57                  지피티력 only
   add --cycle to use 지피티력 with the first four commands
 """
-import argparse, bisect, functools, math, sys
+import argparse, bisect, functools, math, re, sys
 
 # BEGIN COEFFICIENTS (written by fit/update_program.py)
 # Eccentricity/perihelion series of Berger (1978): amplitude, rate (deg/century), phase (deg)
@@ -134,10 +134,10 @@ MOON_WAVES = (
 )
 # END COEFFICIENTS
 
-# Range of 공식의 달력 in Gregorian years. In January 612405 a month first lasts longer than
-# 30 days, because Earth's orbit is then so stretched, and 29- and 30-day months no longer suffice.
-# Past TRUSTED, theories of Earth's precession disagree by more than 20 degrees.
-FIRST, LAST, TRUSTED = 1900, 612404, 300000
+# Range of 공식의 달력 in Gregorian years. In January 612405 the first month of 31 days
+# begins, because Earth's orbit is then so stretched, and 29- and 30-day months no longer suffice.
+# TRUSTED is where the precession model we follow (Vondrak et al., +-200,000 years) ends.
+FIRST, LAST, TRUSTED = 1900, 612404, 200000
 MONTH = 29.530588853
 sin, cos, rad, floor = math.sin, math.cos, math.radians, math.floor
 
@@ -358,7 +358,7 @@ class Formula:
     def lunar(self, y, m, d):
         """Gregorian date -> (lunar year, month, day, is leap)."""
         if not (valid_solar(y, m, d) and FIRST <= y <= LAST):
-            raise ValueError('date outside %d..%d' % (FIRST, LAST))
+            raise ValueError('없는 날짜이거나 %d~%d년 밖이에요' % (FIRST, LAST))
         n = day_number(y, m, d)
         s = 2000 + round((n + delta_t(n) / 86400 - 170) / 365.2422)
         while _sui(s)[0][0] > n: s -= 1
@@ -368,15 +368,22 @@ class Formula:
                 return ly, lm, n - a + 1, leap
 
     def months(self, y):
-        """Months of lunar year y: (number, is leap, first Gregorian date, length)."""
-        return [(m, leap, gregorian(a), b - a) for s in (y, y + 1)
-                for a, b, ly, m, leap in _sui(s) if ly == y]
+        """Months of lunar year y: (number, is leap, first Gregorian date, length).
+        Only months that start in the supported Gregorian years FIRST..LAST are listed."""
+        # lunar year numbers run up to about 40 ahead of Gregorian ones in the far future
+        out = [(m, leap, gregorian(a), b - a) for s in (y, y + 1)
+               for a, b, ly, m, leap in _sui(s) if ly == y] if FIRST - 1 <= y <= LAST + 50 else []
+        out = [x for x in out if FIRST <= x[2][0] <= LAST]
+        if not out:
+            raise ValueError('공식의 달력은 양력 %d~%d년만 계산해요' % (FIRST, LAST))
+        return out
 
     def solar(self, y, m, d, leap=False):
         for mm, lp, g, length in self.months(y):
             if (mm, lp) == (m, leap) and 1 <= d <= length:
-                return gregorian(day_number(*g) + d - 1)
-        raise ValueError('no such lunar date')
+                g = gregorian(day_number(*g) + d - 1)
+                if self.last is None or g[0] <= self.last: return g
+        raise ValueError('그런 음력 날짜가 없어요 (그해에 없는 윤달이나 30일이거나, 계산 범위 밖이에요)')
 
     def matches(self, lm, ld, sm, sd, start=2000, end=10000, leap=False):
         """Gregorian years start..end in which lunar lm/ld falls on sm/sd."""
@@ -516,7 +523,7 @@ class Cycle:
 
     def lunar(self, y, m, d):
         if not valid_solar(y, m, d):
-            raise ValueError('bad date')
+            raise ValueError('없는 날짜예요')
         q, _, day, (ly, lm, leap) = self._month(day_number(y, m, d))
         return ly + CYCLE_YEARS * q, lm, day, leap
 
@@ -545,8 +552,9 @@ class Cycle:
 
     def nth(self, n, lm=3, ld=18, sm=4, sd=5):
         """Year of the n-th match, without searching year by year."""
-        if n < 1: raise ValueError('n starts at 1')
+        if n < 1: raise ValueError('몇 번째인지는 1부터 넣어 주세요')
         p = [2000 + x for x in PHASES] if (lm, ld, sm, sd) == (3, 18, 4, 5) else self.phases(lm, ld, sm, sd)
+        if not p: raise ValueError('지피티력에서는 이 두 날짜가 한 번도 겹치지 않아요')
         q, r = divmod(n - 1, len(p))
         return p[r] + CYCLE_YEARS * q
 
@@ -569,6 +577,9 @@ def main(argv=None):
     for p in s.choices.values(): p.add_argument('--cycle', action='store_true', help='use 지피티력')
     c = s.add_parser('nth', help='지피티력: year of the n-th match'); c.add_argument('n', type=int)
     c.add_argument('pair', type=int, nargs='*', default=[3, 18, 4, 5])
+    argv = list(sys.argv[1:] if argv is None else argv)
+    bce = [x for x in argv if re.fullmatch(r'-\d+-\d+-\d+', x)]      # a date before year 0 is not an option
+    if bce and '--' not in argv: argv = [x for x in argv if x not in bce] + ['--'] + bce
     o = a.parse_args(argv)
     if hasattr(sys, 'set_int_max_str_digits'): sys.set_int_max_str_digits(0)
     cal = Cycle() if o.cmd == 'nth' or o.cycle else Formula()
@@ -576,23 +587,35 @@ def main(argv=None):
     show = lambda y, m, d: '%d-%02d-%02d (%s)' % (y, m, d, WEEKDAYS[day_number(y, m, d) % 7])
     def note(y):
         if o.cmd == 'nth': return
-        if o.cycle and y < 2000: print('  (2000년 전은 규칙을 거꾸로 이은 값이라 실제 음력과 달라요)')
-        if not o.cycle and y > TRUSTED: print('  (%d년 뒤는 이론끼리 크게 달라요. 공식이 이어 가는 달력이에요)' % TRUSTED)
+        if o.cycle:
+            if y < 2000: print('  (2000년 전은 규칙을 거꾸로 이은 값이라 실제 음력과 달라요)')
+            if y >= 10000: print('  (10000년부터는 실제 달과 거의 안 맞아요. 반복하는 규칙이에요)')
+        elif y > TRUSTED: print('  (%d년 뒤는 이론끼리 크게 달라요. 공식이 이어 가는 달력이에요)' % TRUSTED)
+        elif y > 17189: print('  (비교할 NASA 자료가 17189년에서 끝나요. 공식이 이어 가는 달력이에요)')
+        elif y >= 3000: print('  (지구가 얼마나 느려질지 몰라서 실제와 하루 이상 다를 수 있어요)')
+    def check_pair(lm, ld, sm, sd):
+        if not (1 <= lm <= 12 and 1 <= ld <= 30 and valid_solar(2000, sm, sd)):
+            raise ValueError('음력은 1~12월 1~30일, 양력은 실제로 있는 날짜를 넣어 주세요')
     try:
         if o.cmd == 'today':
+            if not re.fullmatch(r'-?\d+-\d{1,2}-\d{1,2}', o.date): raise ValueError('날짜는 2027-02-07처럼 넣어 주세요')
             y, m, d = map(int, o.date.rsplit('-', 2)); r = cal.lunar(y, m, d)
             print('[%s] 양력 %s = 음력 %d년 %s%d월 %d일' % (name, show(y, m, d), r[0], '윤' * r[3], r[1], r[2])); note(y)
         elif o.cmd == 'solar':
             print('[%s] 음력 %d년 %s%d월 %d일 = 양력 %s' % (name, o.y, '윤' * o.leap, o.m, o.d, show(*cal.solar(o.y, o.m, o.d, o.leap)))); note(o.y)
         elif o.cmd == 'year':
-            print('[%s] 음력 %d년' % (name, o.y))
-            for m, leap, g, n in cal.months(o.y): print('  %s%d월  %s  %d일' % ('윤' * leap, m, show(*g), n))
+            months = cal.months(o.y); print('[%s] 음력 %d년' % (name, o.y))
+            for m, leap, g, n in months: print('  %s%d월  %s  %d일' % ('윤' * leap, m, show(*g), n))
             note(o.y)
         elif o.cmd == 'match':
+            check_pair(o.lm, o.ld, o.sm, o.sd)
+            if not o.cycle and (o.start < FIRST or o.to > LAST):
+                print('  (공식의 달력은 %d~%d년이라 그 안에서만 찾았어요)' % (FIRST, LAST)); o.to = min(o.to, LAST)
             r = cal.matches(o.lm, o.ld, o.sm, o.sd, o.start, o.to, o.leap)
             print('[%s] %d번: %s' % (name, len(r), ', '.join(map(str, r)))); note(o.start if o.cycle else o.to)
         else:
-            if len(o.pair) != 4: raise ValueError('pair needs 4 numbers')
+            if len(o.pair) != 4: raise ValueError('두 날짜는 숫자 네 개로 넣어 주세요')
+            check_pair(*o.pair)
             print('[%s] %d번째: %d년' % (name, o.n, cal.nth(o.n, *o.pair)))
     except (ValueError, ArithmeticError) as e:
         a.exit(2, 'error: %s\n' % e)
