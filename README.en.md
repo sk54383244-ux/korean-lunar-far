@@ -21,6 +21,7 @@ python3 korean_lunar_far.py solar 2027 1 1            # lunar to Gregorian (--le
 python3 korean_lunar_far.py year 2033                 # all months of a lunar year
 python3 korean_lunar_far.py match 3 18 4 5 --to 10000 # years in which two dates coincide
 python3 korean_lunar_far.py nth 57                    # 지피티력: the 57th such year
+python3 korean_lunar_far.py nth 1 6 1 7 25 --leap     # 지피티력: first year with leap 6/1 on July 25
 ```
 
 Add `--cycle` to the first four to use 지피티력. Output is in Korean: 양력 is the Gregorian date, 음력 the lunar date, 윤 a leap month.

@@ -83,6 +83,15 @@ class Cycle(unittest.TestCase):
         self.assertEqual(C.nth(57), C.nth(1) + 8400)
         self.assertEqual(C.matches(3, 18, 4, 5, 2000, 30000), [C.nth(i) for i in range(1, 1000) if C.nth(i) <= 30000])
 
+    def test_nth_leap_month(self):
+        for q in ((6, 1, 7, 25), (3, 18, 5, 8), (11, 15, 1, 3)):
+            want = C.matches(*q, 2000, 30000, leap=True); self.assertTrue(want)
+            self.assertEqual(want, [C.nth(i, *q, leap=True) for i in range(1, len(want) + 1)])
+            self.assertGreater(C.nth(len(want) + 1, *q, leap=True), 30000)
+            self.assertEqual(C.lunar(want[0], *q[2:])[1:], (q[0], q[1], True))
+        self.assertEqual(C.matches(3, 18, 4, 5, 2000, 10399, leap=True), [])     # must not fall back on the ordinary month
+        self.assertRaises(ValueError, C.nth, 1, leap=True)
+
     def test_year_lists(self):
         for y in (2000, 2027, 10399, 10400, 8400 * 10 ** 20 + 2027, 1999, 0, -999999):
             m = C.months(y); self.assertIn(len(m), (12, 13)); self.assertEqual(m[0][:2], (1, False))
@@ -110,6 +119,7 @@ class CommandLine(unittest.TestCase):
         self.assertIn('8024', self.run_it('match', '3', '18', '4', '5', '--to', '8100'))
         self.assertIn('지피티력', self.run_it('today', '2027-02-07', '--cycle'))
         self.assertIn('16424', self.run_it('nth', '57'))
+        self.assertIn('%d년' % C.nth(2, 6, 1, 7, 25, leap=True), self.run_it('nth', '2', '6', '1', '7', '25', '--leap'))
         self.assertIn('이론', self.run_it('today', '400000-01-01'))
         self.assertIn('거꾸로', self.run_it('today', '--cycle', '--', '-5000-01-01'))
         self.assertIn('거꾸로', self.run_it('today', '-5000-01-01', '--cycle'))

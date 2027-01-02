@@ -21,6 +21,7 @@ python3 korean_lunar_far.py solar 2027 1 1            # 음력 → 양력 (윤�
 python3 korean_lunar_far.py year 2033                 # 그 음력 해의 모든 달
 python3 korean_lunar_far.py match 3 18 4 5 --to 10000 # 두 날짜가 겹치는 해
 python3 korean_lunar_far.py nth 57                    # 지피티력: 57번째로 겹치는 해
+python3 korean_lunar_far.py nth 1 6 1 7 25 --leap     # 지피티력: 윤6월 1일이 7월 25일인 첫 해
 ```
 
 앞의 네 명령에 `--cycle`을 붙이면 지피티력으로 계산해요.

@@ -9,7 +9,7 @@
   python3 korean_lunar_far.py solar 2027 1 1          lunar -> solar (add --leap for a leap month)
   python3 korean_lunar_far.py year 2033               months of one lunar year
   python3 korean_lunar_far.py match 3 18 4 5 --to 10000
-  python3 korean_lunar_far.py nth 57                  지피티력 only
+  python3 korean_lunar_far.py nth 57                  지피티력 only (nth 1 6 1 7 25 --leap for a leap month)
   add --cycle to use 지피티력 with the first four commands
 """
 import argparse, bisect, functools, math, re, sys
@@ -563,10 +563,10 @@ class Cycle:
         return [y + CYCLE_YEARS * q for q in range((start - 2000) // CYCLE_YEARS, (end - 2000) // CYCLE_YEARS + 1)
                 for y in p if start <= y + CYCLE_YEARS * q <= end]
 
-    def nth(self, n, lm=3, ld=18, sm=4, sd=5):
-        """Year of the n-th match, without searching year by year."""
+    def nth(self, n, lm=3, ld=18, sm=4, sd=5, leap=False):
+        """Year of the n-th match from 2000 on, without searching year by year. leap=True counts leap months only."""
         if n < 1: raise ValueError('몇 번째인지는 1부터 넣어 주세요')
-        p = [2000 + x for x in PHASES] if (lm, ld, sm, sd) == (3, 18, 4, 5) else self.phases(lm, ld, sm, sd)
+        p = [2000 + x for x in PHASES] if (lm, ld, sm, sd, bool(leap)) == (3, 18, 4, 5, False) else self.phases(lm, ld, sm, sd, bool(leap))
         if not p: raise ValueError('지피티력에서는 이 두 날짜가 한 번도 겹치지 않아요')
         q, r = divmod(n - 1, len(p))
         return p[r] + CYCLE_YEARS * q
@@ -589,7 +589,7 @@ def main(argv=None):
     c.add_argument('--leap', action='store_true')
     for p in s.choices.values(): p.add_argument('--cycle', action='store_true', help='use 지피티력')
     c = s.add_parser('nth', help='지피티력: year of the n-th match'); c.add_argument('n', type=int)
-    c.add_argument('pair', type=int, nargs='*', default=[3, 18, 4, 5])
+    c.add_argument('pair', type=int, nargs='*', default=[3, 18, 4, 5]); c.add_argument('--leap', action='store_true')
     argv = list(sys.argv[1:] if argv is None else argv)
     bce = [x for x in argv if re.fullmatch(r'-\d+-\d+-\d+', x)]      # a date before year 0 is not an option
     if bce and '--' not in argv: argv = [x for x in argv if x not in bce] + ['--'] + bce
@@ -629,7 +629,7 @@ def main(argv=None):
         else:
             if len(o.pair) != 4: raise ValueError('두 날짜는 숫자 네 개로 넣어 주세요')
             check_pair(*o.pair)
-            print('[%s] %d번째: %d년' % (name, o.n, cal.nth(o.n, *o.pair)))
+            print('[%s] %d번째: %d년' % (name, o.n, cal.nth(o.n, *o.pair, leap=o.leap)))
     except (ValueError, ArithmeticError) as e:
         a.exit(2, 'error: %s\n' % e)
 
